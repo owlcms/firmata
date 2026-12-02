@@ -101,9 +101,11 @@ public abstract class AbstractMQTTMonitor {
 		}
 		Main.getStartupLogger().info("connecting to MQTT {}", brokerUri);
 
-	// Build a parseable client id that includes the device identifier so it is one-per-device.
-	String devicePart = sanitizeClientIdPart(getDeviceIdentifier());
-	String genClientId = fopName + "_" + devicePart;
+		// MQTT 3.1.1 brokers commonly enforce the 23-character client-id limit.
+		// Build the complete id first, then sanitize and truncate it.
+		String devicePart = sanitizeClientIdPart(getDeviceIdentifier());
+		String fopPart = sanitizeClientIdPart(fopName);
+		String genClientId = buildMQTTClientId(joinClientIdParts(fopPart, devicePart));
 		client = new MqttAsyncClient(brokerUri,
 		        genClientId, // ClientId
 		        new MemoryPersistence()); // Persistence
@@ -118,9 +120,8 @@ public abstract class AbstractMQTTMonitor {
 	/**
 	 * Turn a device identifier into a small parseable token safe for MQTT client IDs.
 	 * Replaces non-alphanumeric characters with '_' and lower-cases the result.
-	 * Truncates to a reasonable length to avoid extremely long client ids.
 	 */
-	private String sanitizeClientIdPart(String raw) {
+	private static String sanitizeClientIdPart(String raw) {
 		if (raw == null) {
 			return "unknown_device";
 		}
@@ -131,11 +132,20 @@ public abstract class AbstractMQTTMonitor {
 		if (cleaned.isEmpty()) {
 			return "device";
 		}
-		// Limit length to 40 characters to keep client id compact
-		if (cleaned.length() > 40) {
-			cleaned = cleaned.substring(0, 40);
+		return cleaned;
+	}
+
+	static String buildMQTTClientId(String raw) {
+		String cleaned = sanitizeClientIdPart(raw);
+		if (cleaned.length() > 23) {
+			cleaned = cleaned.substring(0, 23);
 		}
 		return cleaned;
+	}
+
+	static String joinClientIdParts(String fopPart, String devicePart) {
+		String repeatedPrefix = fopPart + "_";
+		return devicePart.startsWith(repeatedPrefix) ? devicePart : repeatedPrefix + devicePart;
 	}
 	
 	public void doConnect() throws MqttSecurityException, MqttException {
