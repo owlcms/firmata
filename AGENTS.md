@@ -1,5 +1,15 @@
 # Development Guidance
 
+## Shell
+
+Development is on macOS, and the shell is zsh, not bash. Commands that work in bash can fail in zsh:
+
+- A glob that matches nothing is an error (`no matches found`) instead of being passed through. Quote patterns meant for the command, such as `git ls-files '*.java'` or `find . -name '*.java'`.
+- Unquoted variables are not split into words. Use an array when a variable holds several arguments.
+- Put text containing `!` in single quotes.
+
+For anything longer than a one-liner, write a script with a bash shebang and run it with `bash script.sh`.
+
 ## Git Commits
 
 - Never add a Copilot `Co-authored-by` trailer to a commit message.
