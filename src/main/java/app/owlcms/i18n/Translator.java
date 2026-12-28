@@ -47,6 +47,9 @@ public class Translator implements I18NProvider {
 	/** texts by language code ("en", "fr_CA"), in the order of the columns */
 	private static Map<String, Map<String, String>> bundles;
 
+	/** when set, the language of all browsers */
+	private static Locale forcedLocale;
+
 	/** Language of a task that runs without a current UI. */
 	private static final ScopedValue<Locale> TASK_LOCALE = ScopedValue.newInstance();
 
@@ -59,11 +62,14 @@ public class Translator implements I18NProvider {
 
 	/**
 	 * The language for translations that do not specify one. In order: the locale bound for the current task, the
-	 * locale of the current UI (page code and every {@code ui.access} block), English.
+	 * forced locale, the locale of the current UI (page code and every {@code ui.access} block), English.
 	 */
 	public static Locale getLocale() {
 		if (TASK_LOCALE.isBound()) {
 			return TASK_LOCALE.get();
+		}
+		if (forcedLocale != null) {
+			return forcedLocale;
 		}
 		UI ui = UI.getCurrent();
 		if (ui != null && ui.getLocale() != null) {
@@ -80,6 +86,11 @@ public class Translator implements I18NProvider {
 	public static boolean isRTL(Locale locale) {
 		return "ar".contentEquals(locale.getLanguage()) || "he".contentEquals(locale.getLanguage())
 		        || "fa".contentEquals(locale.getLanguage());
+	}
+
+	/** Uses the same language for all browsers; null to follow each browser. */
+	public static void setForcedLocale(Locale locale) {
+		forcedLocale = locale;
 	}
 
 	/** Forces the texts to be read again. */
@@ -112,7 +123,8 @@ public class Translator implements I18NProvider {
 
 	@Override
 	public List<Locale> getProvidedLocales() {
-		return getBundles().keySet().stream().map(Translator::createLocale).toList();
+		return forcedLocale != null ? List.of(forcedLocale)
+		        : getBundles().keySet().stream().map(Translator::createLocale).toList();
 	}
 
 	@Override

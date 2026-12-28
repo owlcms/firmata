@@ -26,3 +26,4 @@ For anything longer than a one-liner, write a script with a bash shebang and run
 - Every user-interface text is a lookup: `Translator.translate("Firmata.Something")`.
 - The texts are in `src/main/resources/i18n/translation4.csv`, which belongs to this repository: change it directly. A new key gets a row with all its languages.
 - `TranslatorTest` checks that each key looked up by `MainView` has a text.
+- The language follows each browser, unless `OWLCMS_LOCALE` (for example `fr`) sets it for all of them.

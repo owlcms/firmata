@@ -56,6 +56,7 @@ public final class Main {
 		startupLogger.info("Starting owlcms-firmata");
 		logVersion();
 		parseOptions(args);
+		forceLanguage();
 		
 		startupLogger.info("Finding available port (starting from {})", port);
 		while (!isTcpPortAvailable(port)) {
@@ -94,6 +95,18 @@ public final class Main {
 
 	public static Logger getStartupLogger() {
 		return startupLogger;
+	}
+
+	/** as in OWLCMS, OWLCMS_LOCALE (or -Dlocale) sets the language of all browsers */
+	private static void forceLanguage() {
+		String requested = System.getenv("OWLCMS_LOCALE");
+		if (requested == null) {
+			requested = System.getProperty("locale");
+		}
+		if (requested != null && !requested.isBlank()) {
+			Translator.setForcedLocale(Translator.createLocale(requested.trim()));
+			startupLogger.info("Using language {}", requested.trim());
+		}
 	}
 
 	private static String getDefaultConfigDir() {

@@ -56,6 +56,17 @@ public class TranslatorTest {
 	}
 
 	@Test
+	public void theForcedLanguageReplacesAllOthers() {
+		try {
+			Translator.setForcedLocale(Translator.createLocale("fr"));
+			assertEquals("Démarrer le dispositif", Translator.translate("Firmata.StartDevice"));
+			assertEquals(List.of(Locale.FRENCH), new Translator().getProvidedLocales());
+		} finally {
+			Translator.setForcedLocale(null);
+		}
+	}
+
+	@Test
 	public void theMissingKeyShows() {
 		assertEquals("!Firmata.NoSuchKey", Translator.translate("Firmata.NoSuchKey", Locale.ENGLISH));
 	}
