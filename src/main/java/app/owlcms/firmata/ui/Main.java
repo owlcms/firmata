@@ -26,6 +26,7 @@ import com.github.mvysny.vaadinboot.VaadinBoot;
 import com.vaadin.open.Open;
 
 import app.owlcms.firmata.data.MQTTConfig;
+import app.owlcms.i18n.Translator;
 import app.owlcms.utils.LoggerUtils;
 import app.owlcms.utils.Resource;
 import app.owlcms.utils.ResourceWalker;
@@ -68,6 +69,8 @@ public final class Main {
 		startupLogger.info("Configuration loaded");
 
 		startupLogger.info("Starting web server");
+		// Vaadin chooses the language of each browser among those provided
+		System.setProperty("vaadin.i18n.provider", Translator.class.getName());
 		var vaadinBoot = new VaadinBoot() {
 			@Override
 			public void run() throws Exception {

@@ -57,6 +57,7 @@ import app.owlcms.firmata.data.MQTTConfig;
 import app.owlcms.firmata.data.SafeEventBusRegistration;
 import app.owlcms.firmata.mqtt.ConfigMQTTMonitor;
 import app.owlcms.firmata.utils.LoggerUtils;
+import app.owlcms.i18n.Translator;
 import app.owlcms.utils.Resource;
 import app.owlcms.utils.ResourceWalker;
 import ch.qos.logback.classic.Logger;
@@ -107,7 +108,8 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 		this.getStyle().set("margin", "1em");
 		setWidth("1000px");
 		form.setResponsiveSteps(new ResponsiveStep("0px", 1, LabelsPosition.ASIDE));
-		var title = new HorizontalLayout(new H2("owlcms Refereeing Device Control"), new Span(" version " + Main.version));
+		var title = new HorizontalLayout(new H2(Translator.translate("Firmata.Title")),
+		        new Span(" " + Translator.translate("Firmata.Version", Main.version)));
 		title.setAlignItems(Alignment.BASELINE);
 		title.getStyle().set("margin-top", "0.5em");
 		add(title);
@@ -248,12 +250,11 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 			if (ui != null) {
 				ui.access(() -> {
 					ConfirmDialog dialog = new ConfirmDialog();
-					dialog.setHeader("MQTT Server Found at Localhost");
-					dialog.setText("Could not connect to " + failedServerAddress +
-						". An MQTT server is available at 127.0.0.1. Do you want to use this address?");
+					dialog.setHeader(Translator.translate("Firmata.ServerFoundAtLocalhost"));
+					dialog.setText(Translator.translate("Firmata.UseLocalhost", failedServerAddress, "127.0.0.1"));
 					dialog.setCancelable(true);
-					dialog.setConfirmText("Yes, use 127.0.0.1");
-					dialog.setCancelText("No");
+					dialog.setConfirmText(Translator.translate("Firmata.YesUse", "127.0.0.1"));
+					dialog.setCancelText(Translator.translate("Tracker.Home.No"));
 					dialog.addConfirmListener(event -> {
 						MQTTConfig.getCurrent().setMqttServer("127.0.0.1");
 						mqttServerField.setValue("127.0.0.1");
@@ -287,8 +288,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 				UI ui = UI.getCurrent();
 				if (ui != null) {
 					ui.access(() -> errorNotification(
-						"Network (subnet " + subnet + "...) too large for automatic scanning (" + hostCount
-							+ " hosts). Please enter server address manually."));
+						Translator.translate("Firmata.NetworkTooLarge", subnet, hostCount)));
 				}
 				return; // End of this path for tryConnectionSequence
 			}
@@ -296,7 +296,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 			logger.info("Scanning for MQTT server on subnet {} (estimated {} hosts)", subnet, hostCount);
 			UI ui = UI.getCurrent();
 			if (ui != null) {
-				ui.access(() -> Notification.show("Scanning for MQTT server on subnet " + subnet + "...",
+				ui.access(() -> Notification.show(Translator.translate("Firmata.Scanning", subnet),
 					3000, Position.TOP_END));
 			}
 
@@ -307,13 +307,11 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 					if (foundIp != null) {
 						logger.info("Found MQTT server by scan at: {}", foundIp);
 						ConfirmDialog dialog = new ConfirmDialog();
-						dialog.setHeader("MQTT Server Found by Scan");
-						dialog.setText("Could not connect to " + failedServerAddress +
-							". A MQTT server was found by network scan at " + foundIp +
-							". Do you want to update the configuration and connect?");
+						dialog.setHeader(Translator.translate("Firmata.ServerFoundByScan"));
+						dialog.setText(Translator.translate("Firmata.UseScanned", failedServerAddress, foundIp));
 						dialog.setCancelable(true);
-						dialog.setConfirmText("Yes, use " + foundIp);
-						dialog.setCancelText("No");
+						dialog.setConfirmText(Translator.translate("Firmata.YesUse", foundIp));
+						dialog.setCancelText(Translator.translate("Tracker.Home.No"));
 						dialog.addConfirmListener(event -> {
 							MQTTConfig.getCurrent().setMqttServer(foundIp);
 							mqttServerField.setValue(foundIp);
@@ -324,8 +322,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 						dialog.open();
 					} else {
 						logger.warn("No MQTT server found on subnet {}", subnet);
-						errorNotification("No MQTT server found on subnet " + subnet +
-							". Please check the server address and ensure the MQTT server is running.");
+						errorNotification(Translator.translate("Firmata.NoServerFound", subnet));
 					}
 				});
 			}
@@ -334,8 +331,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 				failedServerAddress);
 			UI ui = UI.getCurrent();
 			if (ui != null) {
-				ui.access(() -> errorNotification(
-					"Cannot determine network subnet for scanning. Please enter the correct server address manually."));
+				ui.access(() -> errorNotification(Translator.translate("Firmata.NoSubnet")));
 			}
 		}
 	}
@@ -500,25 +496,20 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 	}
 
 	private void showNoDevicesMessage() {
-		Paragraph noDevices = new Paragraph(
-			"No devices detected. Please check your connections and try again.");
+		Paragraph noDevices = new Paragraph(Translator.translate("Firmata.NoDevices"));
 		noDevices.getStyle().set("font-style", "italic");
 		portsDiv.add(noDevices);
 		logger.info("No devices were detected");
 	}
 
 	private void createMessages() {
-		fullyConnectedWarning = new Paragraph("""
-		                                      \u26a0 You cannot start devices until you have connected to the server and selected a platform.
-		                                      """);
+		fullyConnectedWarning = new Paragraph("\u26a0 " + Translator.translate("Firmata.CannotStartDevices"));
 		fullyConnectedWarning.getStyle().set("font-weight", "bold");
 		fullyConnectedWarning.getStyle().set("margin", "0");
 		failedConnectionWarning = new Div();
 		failedConnectionWarning.getStyle().set("margin", "0");
 		failedConnectionWarning.getStyle().set("font-weight", "bold");
-		platformSelectionWarning = new Paragraph("""
-		                                         \u26a0 You must be connected to the server to select the platform.
-		                                         """);
+		platformSelectionWarning = new Paragraph("\u26a0 " + Translator.translate("Firmata.ConnectForPlatform"));
 		platformSelectionWarning.getStyle().set("margin", "0");
 		platformSelectionWarning.getStyle().set("font-weight", "bold");
 	}
@@ -663,7 +654,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 			logger.error("Error during device detection: {}", e.getMessage(), e);
 			ui.access(() -> {
 				deviceDetectionWait.setVisible(false);
-				errorNotification("Device detection failed: " + e.getMessage());
+				errorNotification(Translator.translate("Firmata.DetectionFailed", e.getMessage()));
 				// Show "no devices" message after failed detection
 				if (portsDiv != null) {
 					portsDiv.removeAll();
@@ -675,9 +666,9 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 
 	private void errorNotification(String errorMessage) {
 		ConfirmDialog dialog = new ConfirmDialog();
-		dialog.setHeader("Error");
+		dialog.setHeader(Translator.translate("Error"));
 		dialog.setText(errorMessage);
-		dialog.setConfirmText("OK");
+		dialog.setConfirmText(Translator.translate("OK"));
 		dialog.setCancelable(false); // Force user to click OK
 		dialog.setCloseOnEsc(false); // Prevent closing with Esc key
 		dialog.open();
@@ -710,28 +701,22 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 	}
 
 	private void messageConnectionError() {
-		failedConnectionWarning.setText("""
-		                                \u26a0 Cannot connect to server. Please check the address and port and that the server is running.
-		                                """);
+		failedConnectionWarning.setText("\u26a0 " + Translator.translate("Firmata.CannotConnect"));
 		failedConnectionWarning.setVisible(true);
 		fullyConnectedWarning.setVisible(true);
-		platformSelectionWarning.setText("""
-		                                 \u26a0 Please connect to the server first.
-		                                 """);
+		platformSelectionWarning.setText("\u26a0 " + Translator.translate("Firmata.ConnectFirst"));
 		platformSelectionWarning.setVisible(true);
 	}
 
 	private void messageSecurityError(String errorMessage) {
-		String message = "\u26a0 MQTT Connection Failed";
+		String message = "\u26a0 " + Translator.translate("Firmata.ConnectionFailed");
 		if (errorMessage != null && !errorMessage.isEmpty()) {
 			message += ": " + errorMessage;
 		}
 		failedConnectionWarning.setText(message);
 		failedConnectionWarning.setVisible(true);
 		fullyConnectedWarning.setVisible(true);
-		platformSelectionWarning.setText("""
-		                                 \u26a0 Please check your MQTT server settings and try again.
-		                                 """);
+		platformSelectionWarning.setText("\u26a0 " + Translator.translate("Firmata.CheckSettings"));
 		platformSelectionWarning.setVisible(true);
 	}
 
@@ -739,21 +724,15 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 		failedConnectionWarning.setVisible(false);
 		;
 		fullyConnectedWarning.setVisible(true);
-		platformSelectionWarning.setText("""
-		                                 \u26a0 Multiple platforms detected, please select one.
-		                                 """);
+		platformSelectionWarning.setText("\u26a0 " + Translator.translate("Firmata.MultiplePlatforms"));
 		platformSelectionWarning.setVisible(true);
 	}
 
 	private void messageNotConnected() {
-		failedConnectionWarning.setText("""
-		                                \u26a0 Not connected to server.
-		                                 """);
+		failedConnectionWarning.setText("\u26a0 " + Translator.translate("Firmata.NotConnected"));
 		failedConnectionWarning.setVisible(true);
 		fullyConnectedWarning.setVisible(true);
-		platformSelectionWarning.setText("""
-		                                 \u26a0 Please connect to the server first.
-		                                 """);
+		platformSelectionWarning.setText("\u26a0 " + Translator.translate("Firmata.ConnectFirst"));
 		platformSelectionWarning.setVisible(true);
 	}
 
@@ -766,16 +745,16 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 			// Check if this is a security exception
 			if (ex instanceof org.eclipse.paho.client.mqttv3.MqttSecurityException ||
 			    (ex.getCause() != null && ex.getCause() instanceof org.eclipse.paho.client.mqttv3.MqttSecurityException)) {
-				dialog.setHeader("MQTT Connection Failed");
+				dialog.setHeader(Translator.translate("Firmata.ConnectionFailed"));
 				errorMessage = ex.getMessage();
 				if (errorMessage == null || errorMessage.isEmpty()) {
 					errorMessage = ex.getCause() != null ? ex.getCause().getMessage() : ex.toString();
 				}
 				if (errorMessage == null || errorMessage.isEmpty()) {
-					errorMessage = "Authentication or connection error. Please check your MQTT server settings.";
+					errorMessage = Translator.translate("Firmata.AuthenticationError");
 				}
 			} else {
-				dialog.setHeader("Device Initialization Failed");
+				dialog.setHeader(Translator.translate("Firmata.InitializationFailed"));
 				errorMessage = ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage();
 				if (errorMessage == null || errorMessage.isEmpty()) {
 					errorMessage = ex.toString();
@@ -783,7 +762,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 			}
 			
 			dialog.setText(new Html("<p>" + errorMessage + "</p>"));
-			dialog.setConfirmText("OK");
+			dialog.setConfirmText(Translator.translate("OK"));
 			dialog.open();
 		});
 	}
@@ -791,16 +770,16 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 	private void showDeviceConfig(DeviceConfig deviceConfig, String platform) {
 		HorizontalLayout dcl = new HorizontalLayout();
 
-		Button stop = new Button("Stop Device");
-		Button start = new Button("Start Device");
+		Button stop = new Button(Translator.translate("Firmata.StopDevice"));
+		Button start = new Button(Translator.translate("Firmata.StartDevice"));
 
 		// Store UI components for this device to allow auto-start to update UI
 		deviceUIComponentsMap.put(deviceConfig.getSerialPort(),
 		        new DeviceUIComponents(start, stop));
 
 		configSelect = new ComboBox<Resource>();
-		configSelect.setPlaceholder("No configuration selected");
-		configSelect.setHelperText("Select a configuration");
+		configSelect.setPlaceholder(Translator.translate("Firmata.NoConfiguration"));
+		configSelect.setHelperText(Translator.translate("Firmata.SelectConfiguration"));
 		String string = ResourceWalker.getLocalDirPath().toString();
 		// logger.debug("menu items from directory {}", string);
 		List<Resource> resourceList = new ResourceWalker().getResourceList(string,
@@ -872,7 +851,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 					firmataService.startDevice();
 				} catch (Throwable e1) {
 					logger.error("start exception {}", e1);
-					String errorMessage = "Configuration file cannot be opened: " + e1.getCause().getMessage();
+					String errorMessage = Translator.translate("Firmata.CannotOpenConfiguration", e1.getCause().getMessage());
 					errorNotification(errorMessage);
 				}
 			}
@@ -902,7 +881,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 	}
 
 	private void showDeviceSectionUI() {
-		Button scanButton = new Button("Detect Devices", (e) -> {
+		Button scanButton = new Button(Translator.translate("Firmata.DetectDevices"), (e) -> {
 			UI ui = UI.getCurrent();
 			// Clear existing device information and UI
 			if (portsDiv != null) {
@@ -916,17 +895,16 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 		});
 
 		var deviceSelectionTitle = new HorizontalLayout(
-			new H3("Devices"),
+			new H3(Translator.translate("Firmata.Devices")),
 			scanButton,
-			new Text("Configuration files are located in " + ResourceWalker.getLocalDirPath().toAbsolutePath().toString()));
+			new Text(Translator.translate("Firmata.ConfigurationLocation",
+			        ResourceWalker.getLocalDirPath().toAbsolutePath().toString())));
 
 		deviceSelectionTitle.setAlignItems(Alignment.BASELINE);
 		deviceSelectionTitle.getStyle().set("margin-top", SECTION_MARGIN_TOP);
 
 		// Create progress indicator elements
-		deviceSelectionExplanation = new Html("""
-		                                      <div>Detecting connected devices. <b>Please wait.</b></div>
-		                                      """);
+		deviceSelectionExplanation = new Html("<div>" + Translator.translate("Firmata.Detecting") + "</div>");
 		deviceSelectionExplanation.getStyle().set("width", "40em");
 		deviceDetectionProgress = new ProgressBar();
 		deviceDetectionProgress.setIndeterminate(false);
@@ -948,14 +926,14 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 
 	private void showPlatformSelection() {
 		add(createSeparator());
-		var platformTitle = new H3("Platform");
+		var platformTitle = new H3(Translator.translate("Platform"));
 		platformTitle.getStyle().set("margin-top", SECTION_MARGIN_TOP);
 		platformDiv = new Div();
 
 		// Create an empty platform field - will be populated when platforms are received
 		platformField = new ComboBox<String>();
 		platformField.setWidth("15em");
-		platformField.setPlaceholder("Please select a platform");
+		platformField.setPlaceholder(Translator.translate("Firmata.SelectPlatform"));
 
 		platformDiv.add(platformSelectionWarning, platformField);
 		add(platformTitle, platformDiv);
@@ -964,8 +942,8 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 	private TextField mqttServerField; // Add field declaration
 
 	private void showServerConfig() {
-		connectButton = new Button("Connect");
-		disconnectButton = new Button("Disconnect");
+		connectButton = new Button(Translator.translate("Firmata.Connect"));
+		disconnectButton = new Button(Translator.translate("Firmata.Disconnect"));
 		connectButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 		if (!MQTTConfig.getCurrent().isConnected()) {
 			messageNotConnected();
@@ -1014,7 +992,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 		});
 
 		Span buttons = new Span(connectButton, new Text("  "), disconnectButton);
-		var mqttConfigTitle = new HorizontalLayout(new H3("MQTT Server"), buttons);
+		var mqttConfigTitle = new HorizontalLayout(new H3(Translator.translate("Config.MQTTServer")), buttons);
 		mqttConfigTitle.setSpacing(true);
 		mqttConfigTitle.setAlignItems(Alignment.BASELINE);
 		mqttConfigTitle.getStyle().set("margin-top", "0.5em");
@@ -1023,7 +1001,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 		MQTTConfig.getCurrent().readSettings();
 		
 		mqttServerField = new TextField(); // Initialize field
-		mqttServerField.setHelperText("Usually the address or name of the owlcms server");
+		mqttServerField.setHelperText(Translator.translate("Firmata.ServerHelp"));
 		mqttServerField.setValue(MQTTConfig.getCurrent().getMqttServer());
 		// Update config when field value changes, but don't auto-connect
 		mqttServerField.addValueChangeListener(e -> {
@@ -1052,10 +1030,10 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 		        new ResponsiveStep("500px", 2));
 
 		this.setWidth("1000px");
-		addFormItemX(mqttServerField, "MQTT Server");
-		addFormItemX(mqttPortField, "MQTT Port");
-		addFormItemX(mqttUsernameField, "MQTT Username");
-		addFormItemX(mqttPasswordField, "MQTT Password");
+		addFormItemX(mqttServerField, Translator.translate("Config.MQTTServer"));
+		addFormItemX(mqttPortField, Translator.translate("Config.MQTTPort"));
+		addFormItemX(mqttUsernameField, Translator.translate("Config.MQTTUserName"));
+		addFormItemX(mqttPasswordField, Translator.translate("Config.MQTTPassword"));
 		this.getStyle().set("margin-top", "0");
 		this.setMargin(false);
 		this.setPadding(false);
@@ -1224,7 +1202,7 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 		platformDiv.removeAll();
 		platformField = new ComboBox<String>();
 		platformField.setWidth("15em");
-		platformField.setPlaceholder("Please select a platform");
+		platformField.setPlaceholder(Translator.translate("Firmata.SelectPlatform"));
 
 		// Get platforms either from the current connection or from stored values
 		List<String> serverPlatforms = MQTTConfig.getCurrent().getFops();
@@ -1344,14 +1322,14 @@ public class MainView extends VerticalLayout implements SafeEventBusRegistration
 							logger.error("Uncaught exception in device detection: {}", t.getMessage(), t);
 							ui.access(() -> {
 								deviceDetectionWait.setVisible(false);
-								errorNotification("Device detection failed: " + t.getMessage());
+								errorNotification(Translator.translate("Firmata.DetectionFailed", t.getMessage()));
 							});
 						}
 					}
 				});
 			} catch (Exception e) {
 				logger.error("Failed to submit detection task: {}", e.getMessage(), e);
-				ui.access(() -> errorNotification("Failed to start device detection: " + e.getMessage()));
+				ui.access(() -> errorNotification(Translator.translate("Firmata.DetectionStartFailed", e.getMessage())));
 			}
 		} else {
 			logger.error("Cannot start device detection: UI is null");

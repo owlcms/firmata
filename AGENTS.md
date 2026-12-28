@@ -20,3 +20,9 @@ For anything longer than a one-liner, write a script with a bash shebang and run
 - Capture the `UI` on the UI thread and pass it explicitly to background work. Do not call `UI.getCurrent()` from a worker thread.
 - Use `ui.access(...)` only to apply the completed result to components, and keep that block as short as possible.
 - Treat `ui.access(...)` as a sequencing mechanism, not a reentrant lock. Calling `ui.access(...)` from code already executing in `ui.access(...)` queues the inner block for later execution; it does not mean that the inner block already owns the UI lock. Avoid nested calls.
+
+## Translations
+
+- Every user-interface text is a lookup: `Translator.translate("Firmata.Something")`.
+- The texts are in `src/main/resources/i18n/translation4.csv`, which belongs to this repository: change it directly. A new key gets a row with all its languages.
+- `TranslatorTest` checks that each key looked up by `MainView` has a text.
