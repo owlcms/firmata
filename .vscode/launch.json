@@ -8,19 +8,10 @@
       "request": "launch",
       "console": "integratedTerminal",
       "mainClass": "app.owlcms.firmata.ui.Main",
-      "projectName": "owlcms-firmata",
       "cwd": "${workspaceFolder}",
       "vmArgs": "${config:owlcms.vmArgs}",
-      "windows": {
-        "envFile": "${workspaceFolder}\\.vscode\\.env.windows"
-      },
-      "linux": {
-        "envFile": "${workspaceFolder}/.vscode/.env.linux"
-      },
-      "osx": {
-        "envFile": "${workspaceFolder}/.vscode/.env.mac"
-      },
       "env": {
+        "OWLCMS_LOCALE": "fr"
       }
     }
   ]
