@@ -4,9 +4,13 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>app.owlcms.jfirmata</groupId>
 	<artifactId>owlcms-firmata</artifactId>
-	<version>2.6.0-rc01</version>
+	<version>${revision}</version>
 
 	<properties>
+		<!-- revision is overridden by .github/workflows/release.yaml for the official
+		builds. this value is only used for local development -->
+		<revision>2.9.1-SNAPSHOT</revision>
+
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<vaadin.version>25.4.1</vaadin.version>
 		<logback.version>1.5.25</logback.version>
