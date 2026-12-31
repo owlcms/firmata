@@ -8,6 +8,10 @@
 
 ### Release Notes
 
+- 2.9.1
+  - No changes in features or behavior.
+  - Technical: updated to Vaadin 25.4.1.
+
 - 2.9.0
   - The user interface is translated. Firmata uses the language passed by the OWLCMS Control Panel (`OWLCMS_LOCALE`); without one, it follows the language of the browser.
 
