@@ -23,9 +23,9 @@
 
 ### Release Process
 
-1. Edit the `release.sh` script:
-   - Update the VERSION NUMBER on line 8 (`TAG=x.y.z`)
-   - Set `ALPHA_BETA_RELEASE` on line 11 if needed (e.g., `-rc01` or empty for final)
+1. Set the version number in the `VERSION` line at the top of `release.sh` (for example `2.9.1`, or `2.9.1-rc01` for a prerelease)
+   - The version can also be given on the command line instead: `./release.sh 2.9.1`
+   - Nothing else sets the version of a release. The `revision` property in `pom.xml` is only used by development builds.
 
 2. Update the `ReleaseNotes.md` file with changes for this version
 
@@ -34,10 +34,12 @@
    cd dist && ./syncXLSX.sh
    ```
 
-4. Open a shell in the repository root and run `./release.sh`
-   - This will compile the firmata4j library
-   - This will compile an "uberjar" archive containing all dependencies
-   - This will create a GitHub release with the jar file
+4. Commit and push all other changes. `release.sh` stops if any file other than `release.sh` and `ReleaseNotes.md` is modified; it commits and pushes these two itself.
+
+5. Open a shell in the repository root and run `./release.sh`. It starts the release workflow on GitHub and waits for it to finish. The workflow
+   - compiles the firmata4j library
+   - compiles an "uberjar" archive containing all dependencies
+   - creates a GitHub release with the jar file
 
 ### Development
 
