@@ -1,5 +1,5 @@
 # owlcms-firmata
-This project allows hobbyists to build their own [owlcms](https://owlcms.github.io/owlcms4-prerelease/#/index) refereeing devices using Arduino boards.  Construction diagrams and configuration files are provided, see below.
+This project allows hobbyists to build their own [owlcms](https://owlcms.github.io/releases/#/index) refereeing devices using Arduino boards.  Construction diagrams and configuration files are provided, see below.
 
 ## Software
 owlcms-firmata is a user-configurable software interface to connect refereeing devices (like those described below) with the owlcms Olympic Weightlifting competition management system.
