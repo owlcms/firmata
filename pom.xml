@@ -9,7 +9,7 @@
 	<properties>
 		<!-- revision is overridden by .github/workflows/release.yaml for the official
 		builds. this value is only used for local development -->
-		<revision>2.9.1-SNAPSHOT</revision>
+		<revision>2.10.0-SNAPSHOT</revision>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<vaadin.version>25.4.1</vaadin.version>
